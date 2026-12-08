@@ -1,0 +1,6 @@
+{
+  "name": "gauge-calibration-due-date-register",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

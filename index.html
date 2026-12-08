@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Gauge calibration due-date register · Open MSME</title>
+  <meta name="description" content="A browser-only register of measuring instruments with calibration frequency, due alerts, certificate attachments, printable calibration-status labels and an ICS calendar export — free for ISO 9001 / IATF 16949 shops in India and the Philippines.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Gauge calibration due-date register · Open MSME">
+  <meta property="og:description" content="Know which micrometers, verniers, plug gauges and CMMs are overdue before the auditor does. Due alerts, certificates, status labels and calendar reminders.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">gauge calibration</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Manufacturing · India &amp; Philippines</div>
+        <h1>Gauge calibration due-date register</h1>
+        <p class="lede">Every micrometer, vernier, plug gauge and CMM in one register — with its calibration frequency, next due date, certificates and a status tag you can print and hang on the gauge. See what is overdue before the auditor does, and push the due dates into your calendar.</p>
+        <div class="who">
+          <span class="pill">ISO 9001 / IATF 16949 shops</span>
+          <span class="pill reg">ISO 9001:2015 7.1.5.2</span>
+          <span class="pill">Data stays in your browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="tiles" id="tiles" aria-label="Register status"></section>
+      <p class="alert" id="alert" hidden></p>
+
+      <section class="card">
+        <div class="reghead">
+          <h2>Register</h2>
+          <div class="btnrow tight">
+            <button class="btn primary" id="add" type="button">Add instrument</button>
+            <button class="btn ghost" id="labels" type="button">Print labels</button>
+            <button class="btn ghost" id="ics" type="button">Calendar (.ics)</button>
+            <button class="btn ghost" id="csv-out" type="button">Export CSV</button>
+            <button class="btn ghost" id="print-reg" type="button">Print register</button>
+          </div>
+        </div>
+        <div class="filters">
+          <div class="field grow">
+            <label for="q">Search</label>
+            <input type="text" id="q" placeholder="ID, description, serial, location, custodian" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="filter">Show</label>
+            <select id="filter">
+              <option value="">All except retired</option>
+              <option value="attention">Needs attention</option>
+              <option value="overdue">Overdue</option>
+              <option value="due-soon">Due soon</option>
+              <option value="no-record">No calibration record</option>
+              <option value="rejected">Rejected</option>
+              <option value="ok">Calibrated</option>
+              <option value="out-of-service">Out of service</option>
+              <option value="retired">Retired</option>
+              <option value="impact">Impact assessment pending</option>
+              <option value="all">Everything</option>
+            </select>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table class="breakdown reg">
+            <thead>
+              <tr>
+                <th class="sel"><input type="checkbox" id="sel-all" aria-label="Select all shown for labels"></th>
+                <th>Gauge ID</th><th>Instrument</th><th>Location</th><th>Frequency</th>
+                <th>Last calibrated</th><th>Next due</th><th class="num">Days</th><th>Status</th><th class="noprint"><span class="sr">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="empty" hidden>No instruments yet. Add one, import your spreadsheet below, or <button class="linkbtn" id="demo" type="button">load a sample register</button> to try it.</p>
+        <p class="fine">Labels print for the ticked rows, or for every row shown when none are ticked.</p>
+      </section>
+
+      <div class="cols two">
+        <section class="card">
+          <h2>Settings</h2>
+          <div class="row2">
+            <div class="field">
+              <label for="window">Due-soon window <span class="hint">days</span></label>
+              <input type="number" id="window" min="0" max="365" step="1" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="shop">Company / QA name <span class="hint">on labels</span></label>
+              <input type="text" id="shop" maxlength="60" autocomplete="organization">
+            </div>
+          </div>
+          <p class="fine">The window sets the amber "due soon" warning and the calendar reminder lead time. Choose what suits your calibration lab's turnaround.</p>
+        </section>
+
+        <section class="card">
+          <h2>Import &amp; backup</h2>
+          <div class="row2">
+            <div class="field">
+              <label for="csv-in">Import spreadsheet <span class="hint">.csv</span></label>
+              <input type="file" id="csv-in" accept=".csv,text/csv">
+            </div>
+            <div class="field">
+              <label for="datefmt">Dates in the file are</label>
+              <select id="datefmt">
+                <option value="DMY">DD/MM/YYYY</option>
+                <option value="MDY">MM/DD/YYYY</option>
+                <option value="YMD">YYYY-MM-DD</option>
+              </select>
+            </div>
+          </div>
+          <p class="fine">Columns: <code>code, name, frequency_value</code> required; optional <code>frequency_unit</code> (months/days/weeks/years), <code>type, make, serial, range, least_count, location, custodian, state, last_calibrated, cert_no, agency, accreditation, result</code>. Save from Excel or Sheets as CSV.</p>
+          <div class="btnrow">
+            <button class="btn ghost" id="backup" type="button">Download backup</button>
+            <label class="btn ghost filebtn">Restore backup<input type="file" id="restore" accept=".json,application/json"></label>
+          </div>
+          <p class="fine">Everything — register and certificate files — is stored only in this browser. Download a backup regularly and before clearing browser data.</p>
+        </section>
+      </div>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p>Each instrument carries a <strong>calibration frequency</strong> in months or days. The <strong>next due date</strong> is the latest calibration date plus that frequency; a monthly interval that lands on a shorter month moves to that month's last day (31 Jan + 1 month = 28 Feb).</p>
+        <p>On the due date itself the gauge is still <strong>due soon</strong>; from the next day it is <strong>overdue</strong> and its label reads <em>DO NOT USE</em>. A gauge whose latest calibration <strong>failed</strong> is <strong>rejected</strong>; one with no calibration record is not usable until it has one. <strong>Out of service</strong> and <strong>retired</strong> gauges drop out of the due list and the calendar.</p>
+        <p>ISO 9001:2015 clause 7.1.5.2 asks that when equipment is found unfit for its purpose you determine whether earlier measurement results were adversely affected. When a calibration is recorded as <em>out of tolerance as found</em> or <em>failed</em>, the register flags an <strong>impact assessment pending</strong> until you write down what you checked — for example, which lots were re-inspected.</p>
+        <p>The <strong>calendar export</strong> is a standard .ics file with one all-day event per in-service gauge on its due date and a reminder the due-soon window before. Event IDs are stable, so re-importing after a recalibration moves the event instead of duplicating it in most calendar apps.</p>
+        <div class="note">A register and reminder tool, not a calibration procedure. It does not decide your intervals, tolerances or acceptance criteria — those come from your quality system, the instrument maker and your calibration lab. Check current requirements of ISO 9001, IATF 16949 and your customers.</div>
+      </section>
+    </div>
+  </main>
+
+  <section id="label-sheet" class="label-sheet" aria-hidden="true"></section>
+
+  <dialog id="dlg-inst" aria-labelledby="dlg-inst-title">
+    <form id="f-inst" method="dialog" novalidate>
+      <h2 id="dlg-inst-title">Instrument</h2>
+      <div class="row3">
+        <div class="field"><label for="i-code">Gauge ID</label><input type="text" id="i-code" maxlength="40" required></div>
+        <div class="field span2"><label for="i-name">Description</label><input type="text" id="i-name" maxlength="120" required placeholder="Outside micrometer 0–25 mm"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="i-type">Type</label><input type="text" id="i-type" maxlength="60" list="types"></div>
+        <div class="field"><label for="i-make">Make</label><input type="text" id="i-make" maxlength="60"></div>
+        <div class="field"><label for="i-serial">Serial no.</label><input type="text" id="i-serial" maxlength="60"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="i-range">Range</label><input type="text" id="i-range" maxlength="60"></div>
+        <div class="field"><label for="i-leastCount">Least count</label><input type="text" id="i-leastCount" maxlength="40"></div>
+        <div class="field"><label for="i-location">Location</label><input type="text" id="i-location" maxlength="80"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="i-custodian">Custodian</label><input type="text" id="i-custodian" maxlength="80"></div>
+        <div class="field">
+          <label for="i-freqValue">Calibration every</label>
+          <div class="pair">
+            <input type="number" id="i-freqValue" min="1" step="1" inputmode="numeric" required>
+            <select id="i-freqUnit" aria-label="Frequency unit"><option value="M">months</option><option value="D">days</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="i-state">State</label>
+          <select id="i-state"><option value="active">In service</option><option value="out_of_service">Out of service</option><option value="retired">Retired</option></select>
+        </div>
+      </div>
+      <div class="field"><label for="i-notes">Notes</label><input type="text" id="i-notes" maxlength="300"></div>
+      <datalist id="types">
+        <option value="Micrometer"><option value="Vernier caliper"><option value="Dial gauge"><option value="Height gauge">
+        <option value="Plug gauge"><option value="Ring gauge"><option value="Snap gauge"><option value="Thread gauge">
+        <option value="Slip gauge set"><option value="Bore gauge"><option value="CMM"><option value="Surface plate">
+        <option value="Torque wrench"><option value="Pressure gauge"><option value="Weighing scale">
+      </datalist>
+      <div class="errors" id="i-errors" role="alert"></div>
+
+      <div id="history-wrap" hidden>
+        <div class="histhead"><h3>Calibration history</h3><button class="btn ghost small" id="i-cal" type="button">Record calibration</button></div>
+        <div class="tablewrap">
+          <table class="breakdown hist">
+            <thead><tr><th>Date</th><th>Result</th><th>Cert no.</th><th>By</th><th>Certificates</th><th>Impact assessment</th><th><span class="sr">Actions</span></th></tr></thead>
+            <tbody id="hist-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="i-save" type="submit" value="save">Save</button>
+        <button class="btn ghost" type="button" data-close>Cancel</button>
+        <span class="sp"></span>
+        <button class="btn ghost danger" id="i-delete" type="button" hidden>Delete instrument</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-cal" aria-labelledby="dlg-cal-title">
+    <form id="f-cal" method="dialog" novalidate>
+      <h2 id="dlg-cal-title">Record calibration</h2>
+      <p class="fine" id="c-for"></p>
+      <div class="row2">
+        <div class="field"><label for="c-date">Calibration date</label><input type="date" id="c-date" required></div>
+        <div class="field"><label for="c-certNo">Certificate no.</label><input type="text" id="c-certNo" maxlength="60"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-agency">Calibrated by</label><input type="text" id="c-agency" maxlength="80" placeholder="Lab name or in-house"></div>
+        <div class="field"><label for="c-accreditation">Lab accreditation</label><select id="c-accreditation"></select></div>
+      </div>
+      <div class="field">
+        <label for="c-result">Result</label>
+        <select id="c-result"></select>
+      </div>
+      <div class="field" id="c-impact-wrap" hidden>
+        <label for="c-impactNote">Impact on earlier measurements <span class="hint">ISO 9001 7.1.5.2</span></label>
+        <textarea id="c-impactNote" rows="3" maxlength="1000" placeholder="What was checked since the last good calibration, and the outcome"></textarea>
+      </div>
+      <div class="field">
+        <label for="c-files">Certificate files <span class="hint">PDF or image, up to 10 MB each</span></label>
+        <input type="file" id="c-files" accept=".pdf,image/*" multiple>
+      </div>
+      <div class="errors" id="c-errors" role="alert"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" value="save">Save calibration</button>
+        <button class="btn ghost" type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/register.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
